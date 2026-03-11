@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>SYSTEM_KERNEL_ACCESS</title>
+    <style>
+        body { background: #000; color: #0f0; margin: 0; font-family: 'Courier New', monospace; overflow: hidden; height: 100vh; }
+        .log-container { padding: 15px; font-size: 14px; }
+        .critical { color: #f00; font-weight: bold; }
+        .overlay { position: fixed; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; z-index: 999; cursor: pointer; border: 8px solid #f00; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" onclick="iniciar()">
+        <h1 style="color:#f00; font-size: 2em; text-align: center;">[!] SYSTEM CHECK REQUIRED [!]</h1>
+    </div>
+
+    <div class="log-container" id="logs"></div>
+
+    <script>
+        const logs = document.getElementById('logs');
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playNoise() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        async function iniciar() {
+            document.querySelector('.overlay').style.display = 'none';
+            document.documentElement.requestFullscreen();
+
+            setInterval(() => { if("vibrate" in navigator) navigator.vibrate(400); }, 500);
+            setInterval(playNoise, 300);
+
+            const sequences = [
+                "DETECTANDO ARQUITETURA: ARM64...",
+                "LOCALIZAÇÃO GPS: LONTRA, MG, BRASIL.",
+                "BATERIA: 84% - DRENAGEM ATIVADA.",
+                "ACESSANDO BANCO: ITAÚ - STATUS: CONECTADO.",
+                "ACESSANDO BANCO: NUBANK - STATUS: CONECTADO.",
+                "EXTRAINDO CHAVE PIX: ***-***-***-22",
+                "ROOT ACCESS: GRANTED.",
+                "BAIXANDO GALERIA DE FOTOS...",
+                "FORÇANDO DESLIGAMENTO DE SEGURANÇA..."
+            ];
+
+            let count = 0;
+            setInterval(() => {
+                let p = document.createElement('p');
+                p.className = (count % 5 === 0) ? 'critical' : '';
+                p.innerText = ">> [" + new Date().toLocaleTimeString() + "] " + sequences[count % sequences.length];
+                logs.appendChild(p);
+                window.scrollTo(0, document.body.scrollHeight);
+                count++;
+            }, 400);
+        }
+    </script>
+</body>
+</html>
